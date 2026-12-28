@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#0a0a0f;color:#e8e8f2;font:13px "Segoe UI",Inter,"DejaVu Sans",sans-serif;padding:8px}
+.top{height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#121219;border:1px solid #262633;border-radius:8px;margin-bottom:8px}
+.logo{font-size:24px;font-weight:800;letter-spacing:3px}.logo b{color:#9b5cff}.logo i{font-style:normal;color:#22b8ff}
+.chip{background:#1a1a24;border:1px solid #2e2e3e;border-radius:6px;padding:6px 12px;font-size:12px;color:#9a9ab0}.chip em{font-style:normal;color:#e8e8f2;font-weight:700;margin-left:6px}
+.grow{flex:1}
+.row{display:grid;gap:8px;margin-bottom:8px}
+.r1{height:404px;grid-template-columns:390px 330px 1fr 280px}
+.r2{height:240px;grid-template-columns:600px 480px 470px 1fr}
+.r3{height:338px}
+.p{background:linear-gradient(#16161f,#111118);border:1px solid #272735;border-radius:8px;padding:8px 10px;overflow:hidden;position:relative}
+h2{font-size:12px;letter-spacing:2px;display:flex;align-items:center;gap:8px;margin-bottom:8px;white-space:nowrap}
+h2:before{content:"";width:4px;height:13px;border-radius:2px;background:linear-gradient(#9b5cff,#22b8ff)}
+h2 span{margin-left:auto;color:#77778c;font-weight:400;letter-spacing:0;font-size:11px}
+.btn{background:#20202c;border:1px solid #353547;border-radius:5px;text-align:center;padding:6px 4px;font-weight:700;font-size:11px;color:#b9b9cc;white-space:nowrap}
+.on{background:#6d35d9;border-color:#b58bff;color:#fff;box-shadow:0 0 10px #8b4dff99}
+.blue{background:#0b78c2;border-color:#5cd0ff;color:#fff;box-shadow:0 0 10px #22b8ff99}
+.red{background:#a8234a;border-color:#ff6c92;color:#fff}
+.flex{display:flex;gap:6px;align-items:center}.flex>.btn{flex:1}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px}
+.k{text-align:center;font-size:10px;color:#9a9ab0}
+.k i{display:block;width:44px;height:44px;margin:0 auto 2px;border-radius:50%;position:relative;background:conic-gradient(from 225deg,var(--c) calc(var(--v)*270deg),#2a2a38 0 270deg,transparent 0)}
+.k i:after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#333346,#15151e)}
+.k i s{position:absolute;z-index:1;left:21px;top:7px;width:2px;height:13px;background:#fff;transform-origin:1px 15px;transform:rotate(calc(var(--v)*270deg - 135deg))}
+.k b{display:block;color:#e8e8f2;font-size:11px}
+.meter{width:8px;border-radius:2px;background:#20202b;position:relative;overflow:hidden}
+.meter i{position:absolute;bottom:0;left:0;right:0;height:var(--l);background:linear-gradient(to top,#22b8ff,#9b5cff 75%,#ff4f7b);background-size:100% var(--h,200px);background-position:bottom}
+.meter:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#111118 3px 4px)}
+.fader{width:30px;position:relative}
+.fader:before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;background:#05050a;border-radius:2px;border:1px solid #333}
+.fader i{position:absolute;left:3px;width:24px;height:36px;bottom:calc(var(--p)*(100% - 36px));border-radius:4px;background:linear-gradient(#55556c,#242432 45%,#fff 47% 53%,#242432 55%,#3b3b4e);box-shadow:0 3px 8px #000}
+svg{display:block}
+.lcd{background:#07070d;border:1px solid #2b2b3c;border-radius:6px}
+</style></head><body></body>
+<script>
+const P='#9b5cff',B='#22b8ff';
+const k=(n,v,t,c=P)=>`<div class="k"><i style="--v:${v};--c:${c}"><s></s></i>${n}<b>${t}</b></div>`;
+const m=(l,h)=>`<div class="meter" style="height:${h}px;--l:${l}%;--h:${h}px"><i></i></div>`;
+const f=(p,h)=>`<div class="fader" style="height:${h}px;--p:${p}"><i></i></div>`;
+const btn=(t,c='')=>`<div class="btn ${c}">${t}</div>`;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const wave=(w,h,c,played=0)=>{let s='';for(let x=0;x<w;x+=3){const a=Math.max(2,(0.25+0.75*rnd())*(0.55+0.45*Math.abs(Math.sin(x/61)))*h);s+=`<rect x="${x}" y="${(h-a)/2}" width="2" height="${a}" fill="${x<w*played?'#e9ddff':c}" opacity="${x<w*played?.9:.75}"/>`}return `<svg width="${w}" height="${h}">${s}<rect x="${w*played}" width="2" height="${h}" fill="#fff"/></svg>`};
+
+const top_=`<div class="top"><div class="logo"><b>VM</b> LIVE <i>STUDIO</i></div><div class="btn on" style="padding:8px 18px">● EN VIVO</div>
+<div class="chip">PRESET<em>Reggaetón ▾</em></div><div class="grow"></div>
+<div class="chip">DRIVER<em>ASIO ▾</em></div><div class="chip">ENTRADA<em>Mic 1</em></div><div class="chip">SALIDA<em>Main 1-2</em></div>
+<div class="chip">MUESTREO<em>48 kHz</em></div><div class="chip">BUFFER<em>128</em></div><div class="chip">LATENCIA<em style="color:#22b8ff">5.3 ms</em></div><div class="chip">CPU<em>18%</em></div>
+<div class="btn blue" style="padding:8px 14px">⚙ CONFIGURACIÓN DE AUDIO</div></div>`;
+
+let eq=`<div class="lcd" style="margin:8px 0;height:86px"><svg width="366" height="84"><g stroke="#1d1d2b">${[21,42,63].map(y=>`<line x1="0" x2="366" y1="${y}" y2="${y}"/>`).join('')}${[61,122,183,244,305].map(x=>`<line y1="0" y2="84" x1="${x}" x2="${x}"/>`).join('')}</g><path d="M0 74C30 72 40 44 75 42S130 56 165 46S225 24 262 30S320 20 366 26" fill="none" stroke="${B}" stroke-width="2.5"/>${[[40,56],[130,50],[240,28],[320,24]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${P}" stroke="#fff"/>`).join('')}</svg></div>`;
+const vocal=`<div class="p"><h2>LIVE VOCAL<span>Entrada: Mic 1</span></h2><div style="display:flex;gap:6px">
+<div style="flex:1"><div class="flex">${btn('GATE','on')}${btn('EQ','on')}${btn('COMP','on')}${btn('DE-ESS','on')}${btn('SAT')}</div>${eq.replace('366"','314"')}
+<div class="knobs">${k('GANANCIA',.62,'+12 dB',B)}${k('GATE',.3,'-48 dB')}${k('COMP',.55,'4:1')}${k('DE-ESSER',.4,'6.5 kHz')}${k('SATURACIÓN',.25,'18%')}${k('REVERB',.45,'32%',B)}${k('DELAY',.3,'1/4',B)}${k('DRY / WET',.6,'60%',B)}</div></div>
+<div style="display:flex;gap:4px;padding-top:4px">${m(68,340)}${m(61,340)}${f(.72,340)}</div></div></div>`;
+
+const notes=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const tune=`<div class="p"><h2>AUTO-TUNE<span class="btn" style="padding:3px 10px">BYPASS</span></h2>
+<div class="lcd" style="text-align:center;padding:8px"><div style="font-size:54px;font-weight:800;color:#c9a8ff;text-shadow:0 0 18px #8b4dff;line-height:1.1">A4</div><div style="color:${B}">440.8 Hz &nbsp;·&nbsp; +3 cents</div>
+<svg width="290" height="34" style="margin:4px auto 0">${Array.from({length:41},(_,i)=>`<rect x="${i*7+2}" y="${i%10?12:6}" width="3" height="${i%10?14:26}" fill="${i==21||i==22?'#fff':i==20?B:'#34344a'}"/>`).join('')}</svg></div>
+<div class="flex" style="margin:8px 0">${btn('TONO: A ▾','on')}${btn('MENOR ▾','on')}${btn('AUTO KEY','blue')}</div>
+<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-bottom:10px">${notes.map(n=>`<div class="btn ${n=='A'?'blue':['B','C','D','E','F','G'].includes(n)?'on':''}" style="padding:8px 0;font-size:9px">${n}</div>`).join('')}</div>
+<div class="knobs" style="grid-template-columns:repeat(3,1fr)">${k('VELOCIDAD',.2,'18 ms')}${k('PROFUNDIDAD',.85,'85%')}${k('TRANSPOSE',.5,'0 st',B)}</div></div>`;
+
+const deck=(L,title,bpm,key,time,c,pl,on)=>`<div class="lcd" style="padding:8px;flex:1;min-width:0"><div class="flex" style="margin-bottom:4px"><b style="font-size:20px;color:${c}">DECK ${L}</b><div style="flex:1;margin-left:8px"><b>${title}</b><div style="color:#888;font-size:11px">${time}</div></div></div>
+${wave(410,58,c,pl)}<div style="height:6px"></div>${wave(410,104,c,.5)}
+<div style="display:flex;gap:10px;margin-top:10px;align-items:center"><div style="flex:1"><div class="flex">${btn('▶ PLAY',on?'on':'')}${btn('❚❚ PAUSE')}${btn('■ STOP')}${btn('⇪ LOAD')}</div>
+<div class="flex" style="margin-top:6px">${btn('<b style="font-size:18px">'+bpm+'</b> BPM')}${btn('<b style="font-size:18px">'+key+'</b> KEY')}</div></div>${k('VELOCIDAD',.5,'0.0%',c)}${f(.75,82)}${m(on?70:0,82)}</div></div>`;
+const decks=`<div class="p" style="display:flex;flex-direction:column"><h2>REPRODUCTOR MUSICAL · DECK A / DECK B<span>WAV · MP3 · FLAC</span></h2>
+<div style="display:flex;gap:8px;flex:1">${deck('A','Pista de ejemplo 01','95','Am','01:42 / 03:30',B,.48,true)}${deck('B','Pista de ejemplo 02','96','Em','00:00 / 03:12','#a970ff',0,false)}</div>
+<div class="flex" style="margin-top:8px"><b style="color:${B}">A</b><div style="flex:1;height:26px;position:relative"><div style="position:absolute;top:11px;left:0;right:0;height:4px;background:#05050a;border:1px solid #333"></div><div style="position:absolute;left:31%;top:0;width:44px;height:26px;border-radius:4px;background:linear-gradient(90deg,#3b3b4e 45%,#fff 47% 53%,#3b3b4e 55%)"></div></div><b style="color:#a970ff">B</b><div style="width:20px"></div><div class="btn on" style="width:200px">⇄ TRANSICIÓN 8 s</div></div></div>`;
+
+const analyzer=`<div class="p"><h2>DETECCIÓN BPM Y TONALIDAD</h2>
+<div class="flex"><div class="lcd" style="flex:1;text-align:center;padding:8px"><div style="font-size:40px;font-weight:800;color:${B}">95</div>BPM</div><div class="lcd" style="flex:1;text-align:center;padding:8px"><div style="font-size:40px;font-weight:800;color:#c9a8ff">Am</div>TONALIDAD</div></div>
+<div class="lcd" style="margin:8px 0;padding:8px"><div style="color:#888;font-size:11px">ESCALA</div><b style="font-size:15px">La menor natural</b><div style="margin-top:3px;color:#c9a8ff">A · B · C · D · E · F · G</div></div>
+<div class="lcd" style="padding:8px 8px 4px"><div style="color:#888;font-size:11px;margin-bottom:4px">NOTAS IDENTIFICADAS</div><div style="display:flex;gap:4px;align-items:flex-end;height:78px">${[55,8,28,10,75,32,6,48,9,92,7,38].map((h,i)=>`<div style="flex:1;text-align:center;font-size:8px"><div style="height:${h*.66}px;background:linear-gradient(${P},${B});border-radius:2px"></div>${notes[i]}</div>`).join('')}</div></div>
+<div class="btn blue" style="margin-top:8px">➜ ENVIAR AL AUTO-TUNE</div><div class="btn" style="margin-top:6px">✎ CORRECCIÓN MANUAL</div></div>`;
+
+const songs=[['Pista de ejemplo 01','Reggaetón','95','Am'],['Pista de ejemplo 02','Dembow','96','Em'],['Pista de ejemplo 03','Dancehall','102','Gm'],['Pista de ejemplo 04','Balada','72','C'],['Pista de ejemplo 05','Urbano','90','F#m'],['Pista de ejemplo 06','Romántica','78','D']];
+const library=`<div class="p"><h2>BIBLIOTECA MUSICAL<span>6 canciones</span></h2><div class="flex" style="margin-bottom:6px"><div class="lcd" style="flex:1;padding:6px 10px;color:#777">🔍 Buscar canción…</div><div class="btn">+ IMPORTAR</div><div class="btn">+ LISTA</div></div>
+<div style="display:flex;gap:8px"><div style="width:120px">${['Todas','Reggaetón','Dembow','Dancehall','Baladas','Mi show'].map((t,i)=>`<div style="padding:5px 8px;border-radius:4px;${i?'color:#999':'background:#6d35d955'}">${t}</div>`).join('')}</div>
+<table style="flex:1;border-collapse:collapse;font-size:12px"><tr style="color:#777;text-align:left"><th>TÍTULO</th><th>GÉNERO</th><th>BPM</th><th>KEY</th></tr>${songs.map((s,i)=>`<tr style="${i?'':'background:#22b8ff2e'}">${s.map(c=>`<td style="padding:5px 4px;border-top:1px solid #232330">${c}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+
+const stems=`<div class="p"><h2>SEPARACIÓN DE STEMS<span>Antes del show · offline</span></h2>${[['VOZ PRINCIPAL','#22b8ff'],['COROS','#5b8cff'],['BATERÍA','#8b6bff'],['BAJO','#a95cff'],['OTROS','#d35cff']].map(([n,c],i)=>`<div class="flex" style="margin-bottom:5px"><b style="width:100px;font-size:11px">${n}</b><div class="lcd" style="width:218px;overflow:hidden">${wave(216,24,c)}</div><div class="btn ${i==0?'red':''}" style="width:26px">M</div><div class="btn" style="width:26px">S</div><div class="btn" style="width:56px">EXPORT</div></div>`).join('')}<div class="btn on" style="margin-top:6px">✦ SEPARAR CANCIÓN SELECCIONADA</div></div>`;
+
+const fx=`<div class="p"><h2>DJ EFFECTS<span>Botones y teclado</span></h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[['SIRENA','Q'],['DROP','W'],['RISER','E'],['EXPLOSIÓN','R'],['IMPACT','T'],['ECHO','A'],['REPEAT','S'],['REVERSE','D'],['VOCAL CHOP','F'],['AIR HORN','G'],['SAMPLE 1','1'],['SAMPLE 2','2'],['SAMPLE 3','3'],['SAMPLE 4','4'],['+ WAV','']].map(([n,key],i)=>`<div class="btn ${i==0?'on':i==5?'blue':''}" style="height:56px;display:flex;flex-direction:column;justify-content:center">${n}<small style="opacity:.6">${key}</small></div>`).join('')}</div></div>`;
+
+const fxp=`<div class="p"><h2>PRESETS DE VOZ</h2>${['Reggaetón','Dembow','Dancehall','Baladas','Voz urbana','Voz romántica'].map((n,i)=>btn(n.toUpperCase(),i?'':'on').replace('class="','style="margin-bottom:5px" class="')).join('')}</div>`;
+
+const ch=[['MIC VOCAL',68,.72],['MUSIC',74,.7],['ORIGINAL VOC',0,.2],['BACKING VOC',44,.55],['DRUMS',80,.68],['BASS',63,.66],['INSTRUMENTS',52,.6],['DJ FX',30,.58],['MASTER',77,.75]];
+const mixer=`<div class="p r3"><h2>DIGITAL MIXER<span>9 canales · fader, medidor, mute, solo, pan y envíos</span></h2><div style="display:grid;grid-template-columns:repeat(8,1fr) 1.25fr;gap:6px">${ch.map(([n,l,p],i)=>`<div class="lcd" style="padding:6px;height:298px;${i==8?'border-color:#9b5cff;box-shadow:inset 0 0 20px #8b4dff33':i==0?'border-color:#22b8ff':''}"><div style="text-align:center;font-weight:800;font-size:12px;margin-bottom:4px">${n}</div>
+<div style="display:flex;justify-content:center;gap:8px">${k('PAN',.5,'C',B)}${k('REVERB',i?0.15:.45,i?'15%':'45%')}${k('DELAY',i?0:.3,i?'0%':'30%')}</div>
+<div class="flex" style="margin:5px 0">${btn('MUTE',i==2?'red':'')}${btn('SOLO')}</div>
+<div style="display:flex;justify-content:center;gap:10px">${f(p,148)}${m(l,148)}${m(l?l-6:0,148)}</div><div style="text-align:center;color:${B};font-size:11px;margin-top:3px">${i==2?'MUTE':((p-.75)*40).toFixed(1)+' dB'}</div></div>`).join('')}</div></div>`;
+
+document.body.innerHTML=top_+`<div class="row r1">${vocal}${tune}${decks}${analyzer}</div><div class="row r2">${library}${stems}${fx}${fxp}</div>`+mixer;
+</script></html>
