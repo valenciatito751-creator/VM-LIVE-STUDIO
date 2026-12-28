@@ -74,5 +74,47 @@ int main()
            || near (tuned (48000.0, 311.13, 0, 1, true), 329.63), "Do mayor: Re# pasa a Re o Mi");
     check (near (tuned (48000.0, 450.0, 0, 0, false), 450.0), "apagado no cambia el tono");
 
+    // --- Reproductores: se crea un WAV de prueba con valor constante 0.5 ---
+    {
+        const auto file = juce::File::createTempFile (".wav");
+        {
+            juce::WavAudioFormat wav;
+            std::unique_ptr<juce::OutputStream> stream = file.createOutputStream();
+            auto writer = wav.createWriterFor (stream, juce::AudioFormatWriterOptions()
+                              .withSampleRate (48000.0).withNumChannels (2).withBitsPerSample (16));
+            juce::AudioBuffer<float> data (2, 48000 * 4);
+            for (int c = 0; c < 2; ++c)
+                juce::FloatVectorOperations::fill (data.getWritePointer (c), 0.5f, data.getNumSamples());
+            writer->writeFromAudioSampleBuffer (data, 0, data.getNumSamples());
+        }
+
+        vm::AudioEngine p;
+        p.prepare (48000.0, 512);                       // se piden bloques mayores (4800)
+        auto play = [&]
+        {
+            for (int k = 0; k < 4; ++k)
+            {
+                juce::Thread::sleep (50);
+                p.audioDeviceIOCallbackWithContext (ins, 2, outs, 2, n, {});
+            }
+            return l[n - 1];
+        };
+        std::fill (in.begin(), in.end(), 0.0f);
+
+        check (! p.loadTrack (0, juce::File()), "archivo inexistente: se rechaza");
+        check (p.loadTrack (0, file), "deck A carga un WAV");
+        check (play() == 0.0f, "cargar no reproduce solo");
+        p.deck (0).setVolume (1.0f);
+        p.deck (0).togglePlay();
+        p.setCrossfade (0.0f);
+        check (std::abs (play() - 0.5f) < 0.01f, "deck A suena con crossfader en A");
+        p.setCrossfade (1.0f);
+        check (std::abs (play()) < 0.001f, "crossfader en B silencia el deck A");
+        p.setCrossfade (0.0f);
+        play();
+        check (p.deck (0).position() > 0.5, "la posicion avanza");
+        file.deleteFile();
+    }
+
     return failures == 0 ? 0 : 1;
 }

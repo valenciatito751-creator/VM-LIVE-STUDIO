@@ -10,7 +10,7 @@
 | 5 | Motor de audio | Solo entrada -> monitor |
 | 6 | Canal vocal | Pendiente |
 | 7 | Auto-Tune | Hecho; FALTA ajustarlo escuchando una voz real |
-| 8 | Reproductores A/B | Pendiente |
+| 8 | Reproductores A/B | Hecho (cargar, play, volumen, crossfader); FALTA probar en Windows |
 | 9 | Analizador BPM y tonalidad | Pendiente |
 | 10 | Separación de stems | Pendiente |
 | 11 | DJ Effects | Pendiente |
@@ -51,6 +51,8 @@
     src/Main.cpp               arranque y ventana
     src/audio/AudioEngine.h    motor de audio
     src/audio/AutoTune.h       correccion de tono
+    src/audio/Deck.h           reproductor A/B
+    src/ui/DeckPanel.h         controles del reproductor
     src/ui/MainComponent.*     interfaz y configuración
     src/ui/Theme.h             colores
     src/ui/LevelMeter.h        medidor

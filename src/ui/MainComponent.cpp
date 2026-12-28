@@ -44,7 +44,18 @@ MainComponent::MainComponent()
 
     setupAutoTune();
 
-    panels = { { "DECK A / DECK B", 8 }, { u8 ("BPM Y TONALIDAD"), 9 },
+    crossfader.setSliderStyle (juce::Slider::LinearHorizontal);
+    crossfader.setTextBoxStyle (juce::Slider::NoTextBox, true, 0, 0);
+    crossfader.setRange (0.0, 1.0, 0.01);
+    crossfader.setValue (0.5, juce::dontSendNotification);
+    crossfader.setDoubleClickReturnValue (true, 0.5);
+    crossfader.onValueChange = [this] { engine.setCrossfade ((float) crossfader.getValue()); };
+    crossLabel.setText ("A  |  CROSSFADER  |  B", juce::dontSendNotification);
+    crossLabel.setJustificationType (juce::Justification::centred);
+    for (auto* c : std::initializer_list<juce::Component*> { &deckA, &deckB, &crossfader, &crossLabel })
+        addAndMakeVisible (c);
+
+    panels = { { u8 ("BPM Y TONALIDAD"), 9 },
                { "BIBLIOTECA Y PRESETS", 13 }, { u8 ("SEPARACIÓN DE STEMS"), 10 }, { "DJ EFFECTS", 11 },
                { "DIGITAL MIXER", 12 } };
 
@@ -174,6 +185,9 @@ void MainComponent::timerCallback()
     inputMeter.push (engine.readInputPeak());
     outputMeter.push (engine.readOutputPeak());
 
+    deckA.refresh();
+    deckB.refresh();
+
     const int note = engine.autoTune.detectedNote();
     noteLabel.setText (note < 0 ? u8 ("Canta una nota...")
                                 : noteName (note) + u8 ("  →  ") + noteName (engine.autoTune.targetNote()),
@@ -223,6 +237,7 @@ void MainComponent::paint (juce::Graphics& g)
 
     box (monitorArea, "LIVE VOCAL");
     box (tuneArea, "AUTO-TUNE");
+    box (deckArea, "DECK A / DECK B");
 
     for (auto& p : panels)
     {
@@ -253,12 +268,19 @@ void MainComponent::resized()
     monitorArea = row1.removeFromLeft (w * 21 / 100);
     row1.removeFromLeft (8);
     tuneArea = row1.removeFromLeft (w * 17 / 100);         row1.removeFromLeft (8);
-    panels[1].area = row1.removeFromRight (w * 15 / 100);  row1.removeFromRight (8);
-    panels[0].area = row1;
+    panels[0].area = row1.removeFromRight (w * 15 / 100);  row1.removeFromRight (8);
+    deckArea = row1;
+    auto d = deckArea.reduced (14);
+    d.removeFromTop (22);
+    auto cross = d.removeFromBottom (44);
+    crossLabel.setBounds (cross.removeFromTop (18));
+    crossfader.setBounds (cross.reduced (d.getWidth() / 6, 0));
+    deckA.setBounds (d.removeFromLeft (d.getWidth() / 2).withTrimmedRight (10));
+    deckB.setBounds (d.withTrimmedLeft (10));
+    panels[1].area = row2.removeFromLeft (w * 32 / 100);   row2.removeFromLeft (8);
     panels[2].area = row2.removeFromLeft (w * 32 / 100);   row2.removeFromLeft (8);
-    panels[3].area = row2.removeFromLeft (w * 32 / 100);   row2.removeFromLeft (8);
-    panels[4].area = row2;
-    panels[5].area = r;
+    panels[3].area = row2;
+    panels[4].area = r;
 
     auto t = tuneArea.reduced (14);
     t.removeFromTop (28);

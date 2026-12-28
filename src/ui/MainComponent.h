@@ -2,6 +2,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "audio/AudioEngine.h"
 #include "LevelMeter.h"
+#include "DeckPanel.h"
 
 namespace vm
 {
@@ -33,7 +34,11 @@ private:
     juce::Label status, monitorLabel;
     LevelMeter inputMeter, outputMeter;
     std::vector<Panel> panels;
-    juce::Rectangle<int> monitorArea, tuneArea;
+    juce::Rectangle<int> monitorArea, tuneArea, deckArea;
+
+    DeckPanel deckA { engine, 0 }, deckB { engine, 1 };
+    juce::Slider crossfader;
+    juce::Label crossLabel;
 
     juce::TextButton tuneButton;
     juce::ComboBox keyBox, scaleBox;

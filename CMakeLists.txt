@@ -32,6 +32,7 @@ target_compile_definitions(VMLiveStudio PRIVATE
     JUCE_ASIO=1          # cabeceras ASIO incluidas en JUCE (solo afecta a Windows)
     JUCE_WASAPI=1
     JUCE_DIRECTSOUND=1
+    JUCE_USE_MP3AUDIOFORMAT=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_APPLICATION_NAME_STRING="$<TARGET_PROPERTY:VMLiveStudio,JUCE_PRODUCT_NAME>"
@@ -55,7 +56,7 @@ if(BUILD_TESTING)
     if(MSVC)
         target_compile_options(EngineTests PRIVATE /utf-8)
     endif()
-    target_link_libraries(EngineTests PRIVATE juce::juce_audio_devices
+    target_link_libraries(EngineTests PRIVATE juce::juce_audio_devices juce::juce_audio_formats
         PUBLIC juce::juce_recommended_config_flags)
     add_test(NAME EngineTests COMMAND $<TARGET_FILE:EngineTests>)
 endif()
