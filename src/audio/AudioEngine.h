@@ -1,5 +1,6 @@
 #pragma once
 #include <juce_audio_devices/juce_audio_devices.h>
+#include "AutoTune.h"
 
 namespace vm
 {
@@ -8,6 +9,8 @@ namespace vm
 class AudioEngine : public juce::AudioIODeviceCallback
 {
 public:
+    AutoTune autoTune;
+
     // --- Llamadas desde la interfaz (seguras entre hilos) ---
     void setMonitoring (bool on) noexcept        { monitoring.store (on); }
     bool isMonitoring() const noexcept           { return monitoring.load(); }
@@ -21,6 +24,7 @@ public:
     {
         gain.reset (sampleRate, 0.02);           // rampa de 20 ms: evita clics
         gain.setCurrentAndTargetValue (0.0f);
+        autoTune.prepare (sampleRate);
     }
 
     void audioDeviceAboutToStart (juce::AudioIODevice* d) override
@@ -47,7 +51,7 @@ public:
         for (int i = 0; i < numSamples; ++i)
         {
             const float x = mic != nullptr ? mic[i] : 0.0f;
-            const float y = juce::jlimit (-1.0f, 1.0f, x * gain.getNextValue());
+            const float y = juce::jlimit (-1.0f, 1.0f, autoTune.process (x) * gain.getNextValue());
             inPk  = juce::jmax (inPk,  std::abs (x));
             outPk = juce::jmax (outPk, std::abs (y));
 

@@ -22,6 +22,7 @@ private:
     void preferLowLatencyDriver();
     void saveSettings();
     void showAudioSettings();
+    void setupAutoTune();
 
     juce::ApplicationProperties properties;
     juce::AudioDeviceManager devices;
@@ -32,7 +33,12 @@ private:
     juce::Label status, monitorLabel;
     LevelMeter inputMeter, outputMeter;
     std::vector<Panel> panels;
-    juce::Rectangle<int> monitorArea;
+    juce::Rectangle<int> monitorArea, tuneArea;
+
+    juce::TextButton tuneButton;
+    juce::ComboBox keyBox, scaleBox;
+    juce::Slider amountSlider, speedSlider;
+    juce::Label amountLabel, speedLabel, noteLabel;
     juce::String audioError;
 };
 }

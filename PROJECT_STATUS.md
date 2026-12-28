@@ -9,7 +9,7 @@
 | 4 | Diseño de la interfaz gráfica | Siguiente |
 | 5 | Motor de audio | Solo entrada -> monitor |
 | 6 | Canal vocal | Pendiente |
-| 7 | Auto-Tune | Pendiente |
+| 7 | Auto-Tune | Hecho; FALTA ajustarlo escuchando una voz real |
 | 8 | Reproductores A/B | Pendiente |
 | 9 | Analizador BPM y tonalidad | Pendiente |
 | 10 | Separación de stems | Pendiente |
@@ -50,6 +50,7 @@
     CMakeLists.txt
     src/Main.cpp               arranque y ventana
     src/audio/AudioEngine.h    motor de audio
+    src/audio/AutoTune.h       correccion de tono
     src/ui/MainComponent.*     interfaz y configuración
     src/ui/Theme.h             colores
     src/ui/LevelMeter.h        medidor
